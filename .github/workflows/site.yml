@@ -22,6 +22,9 @@ jobs:
           mkdir site
           f=$(git log --diff-filter=AM --format= --name-only -- '*.zip' | head -1)
           if [ -f "$f" ]; then unzip -q "$f" -d site; else echo "Farwild is on its way." > site/index.html; fi
+          if [ -d extra ]; then cp -r extra/. site/; fi
+          for s in extra/*.js; do n=$(basename "$s"); v=$(sha1sum "$s" | cut -c1-8); grep -q "$n" site/index.html || sed -i "s#</body>#<script src=\"$n?$v\" defer></script></body>#" site/index.html; done
+          grep -o '<script src="[a-z]*.js?[^>]*>' site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
